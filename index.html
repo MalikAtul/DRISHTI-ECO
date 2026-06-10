@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>दृष्टि — Project DRISHTI · Vision for 70 Million</title>
+<meta name="description" content="DRISHTI: a ₹8,000 offline Hindi AI ecosystem — the KAI Locket for the blind and Smart Gloves for the deaf. Designed, engineered and coded by Atul Malik, 16, Gohana, Haryana, for Manak Inspire 2026.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<noscript>
+  <div style="padding:4rem 2rem;font-family:sans-serif;text-align:center;color:#f2ede3;background:#060709;min-height:100vh">
+    <h1>दृष्टि — Project DRISHTI</h1>
+    <p>This experience needs JavaScript. Please enable it — everything runs locally, offline, with no trackers.</p>
+  </div>
+</noscript>
+
+<!-- film grain + vignette -->
+<canvas id="grain" aria-hidden="true"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+
+<!-- custom cursor -->
+<div id="cursor" aria-hidden="true"><div class="c-dot"></div><div class="c-halo"></div><div class="c-label"></div></div>
+
+<!-- scroll progress -->
+<div id="progress" aria-hidden="true"><i></i></div>
+
+<!-- ════════ OVERTURE — the darkness ════════ -->
+<div id="overture" role="dialog" aria-label="Introduction">
+  <div class="ov-line" data-ov="1"><span data-i18n="ov1">Close your eyes.</span></div>
+  <div class="ov-line" data-ov="2"><span data-i18n="ov2">Now imagine they never open again.</span></div>
+  <div class="ov-line" data-ov="3"><span data-i18n="ov3">For 70,000,000 Indians, this is not imagination.</span></div>
+  <div class="ov-word" data-ov="4"><span class="ov-devanagari">दृष्टि</span><span class="ov-meaning" data-i18n="ov4">it means “vision”</span></div>
+  <div class="ov-bloom" aria-hidden="true"></div>
+  <button class="ov-skip" id="ov-skip" data-i18n="ovskip">skip&nbsp;→</button>
+</div>
+
+<!-- ════════ TOP BAR ════════ -->
+<header id="topbar">
+  <a class="wordmark" href="#hero" aria-label="DRISHTI home"><span class="wm-hi">दृष्टि</span><span class="wm-en">DRISHTI</span></a>
+  <nav id="topnav" aria-label="Sections">
+    <a href="#kai" data-i18n="nav.kai">KAI Locket</a>
+    <a href="#gloves" data-i18n="nav.gloves">Smart Gloves</a>
+    <a href="#signs" data-i18n="nav.signs">ISL Signs</a>
+    <a href="#journey" data-i18n="nav.journey">Journey</a>
+    <a href="#creator" data-i18n="nav.creator">Creator</a>
+  </nav>
+  <div class="top-actions">
+    <button id="lang-toggle" aria-label="Switch language" title="हिंदी / English"><span class="lt-hi">हिं</span><span class="lt-sep">/</span><span class="lt-en">EN</span></button>
+    <button id="demo-toggle" aria-label="Presentation demo mode" title="Auto-presentation mode"><span class="dt-icon">▶</span><span data-i18n="nav.demo">Demo</span></button>
+  </div>
+</header>
+
+<div id="demo-badge" aria-hidden="true"><i></i><span data-i18n="demo.badge">PRESENTATION MODE — press Esc to exit, Space to pause</span></div>
+
+<main id="page">
+
+  <!-- ════════ 1 · HERO ════════ -->
+  <section id="hero" data-dwell="6">
+    <canvas id="hero-field" aria-hidden="true"></canvas>
+    <div class="hero-center">
+      <p class="hero-kicker" data-i18n="hero.kicker">Manak Inspire 2026 · Gohana, Haryana</p>
+      <h1 class="hero-title" aria-label="दृष्टि — DRISHTI">दृष्टि</h1>
+      <p class="hero-sub split">PROJECT&nbsp;DRISHTI</p>
+      <p class="hero-tag" data-i18n="hero.tag">Vision, engineered at sixteen — for the seventy million India forgot.</p>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"><span data-i18n="hero.scroll">scroll</span><i></i></div>
+  </section>
+
+  <!-- ════════ 2 · THE FIRST DARKNESS ════════ -->
+  <section id="sight" class="story" data-dwell="11">
+    <div class="story-inner">
+      <p class="kicker" data-i18n="sight.kicker">The first darkness</p>
+      <h2 class="story-title split" data-i18n="sight.title">She cannot see the note in her own hand.</h2>
+      <div class="veil-wrap" id="veil-wrap">
+        <p class="veil-text" id="veil-text" data-i18n="sight.body">A woman walks to the market. There is a note in her hand. It might be ₹10. It might be ₹500. She cannot tell. So she does the only thing she can — she holds it out and trusts a stranger. Every purchase. Every day. Her independence ends at her fingertips.</p>
+      </div>
+      <div class="note-pair" aria-hidden="true">
+        <div class="note n10"><span>₹10</span><em data-i18n="sight.note">to her, identical</em></div>
+        <div class="note n500"><span>₹500</span><em data-i18n="sight.note2">to her, identical</em></div>
+      </div>
+      <p class="hint" data-i18n="sight.hint">move your cursor over the paragraph — this is how she reads the world: one small circle of certainty at a time</p>
+    </div>
+  </section>
+
+  <!-- ════════ 3 · THE LONG SILENCE ════════ -->
+  <section id="sound" class="story" data-dwell="11">
+    <div class="story-inner">
+      <p class="kicker" data-i18n="sound.kicker">The long silence</p>
+      <h2 class="story-title split" data-i18n="sound.title">His hands speak beautifully. No one is listening.</h2>
+      <p class="story-body" data-i18n="sound.body">A boy sits in the middle row of a classroom. His hands speak in full sentences — jokes, answers, questions. But no one in the room knows the language of his hands. He has been silent his entire life, in a world that never stops talking.</p>
+      <div class="wave-stage">
+        <canvas id="wave-canvas" aria-hidden="true"></canvas>
+        <div class="wave-words" aria-hidden="true">
+          <span>आवाज़</span><span>laughter</span><span>घंटी</span><span>traffic</span><span>संगीत</span><span>rain</span><span>तालियाँ</span>
+        </div>
+      </div>
+      <p class="wave-caption" data-i18n="sound.caption">This room is full of sound. For him, the line has always been flat.</p>
+    </div>
+  </section>
+
+  <!-- ════════ 4 · THE DIVIDE ════════ -->
+  <section id="divide" data-dwell="11">
+    <div class="story-inner wide">
+      <p class="kicker" data-i18n="divide.kicker">The market failure</p>
+      <h2 class="story-title split" data-i18n="divide.title">Help exists. Just not for them.</h2>
+      <div class="divide-grid">
+        <div class="divide-col them">
+          <h3 data-i18n="divide.themh">Assistive tech today</h3>
+          <p class="big-price" id="price-them">₹2,00,000</p>
+          <ul>
+            <li data-i18n="divide.them1">Speaks English</li>
+            <li data-i18n="divide.them2">Needs the internet</li>
+            <li data-i18n="divide.them3">Built for the West</li>
+            <li data-i18n="divide.them4">Costs a farmer's year</li>
+          </ul>
+        </div>
+        <div class="divide-vs" aria-hidden="true"><span data-i18n="divide.vs">vs</span></div>
+        <div class="divide-col us">
+          <h3>दृष्टि · DRISHTI</h3>
+          <p class="big-price saffron" id="price-us">₹8,000</p>
+          <ul>
+            <li data-i18n="divide.us1">Speaks Hindi</li>
+            <li data-i18n="divide.us2">Fully offline</li>
+            <li data-i18n="divide.us3">Built in Haryana</li>
+            <li data-i18n="divide.us4">96% cheaper</li>
+          </ul>
+        </div>
+      </div>
+      <p class="divide-punch split" data-i18n="divide.punch">So a sixteen-year-old from Gohana decided to build it himself.</p>
+    </div>
+  </section>
+
+  <!-- ════════ 5 · KAI LOCKET — pinned 3D ════════ -->
+  <section id="kai" class="pin" style="--pinlen:6.2" data-dwell="42">
+    <div class="pin-stage">
+      <canvas class="webgl" id="kai-canvas" aria-label="3D model of the KAI locket"></canvas>
+      <div class="pin-head">
+        <p class="kicker" data-i18n="kai.kicker">Product 01 — for eyes that cannot see</p>
+        <h2 class="pin-title">KAI <span class="thin" data-i18n="kai.title">— vision you wear</span></h2>
+      </div>
+      <div class="pin-hud" id="kai-hud">
+        <div class="hud-card" data-step="0">
+          <h4 data-i18n="kai.s0h">A locket that watches the world for you</h4>
+          <p data-i18n="kai.s0p">It hangs at the chest — exactly where sight would look. Inside: an eye, an ear, a voice, and a window.</p>
+        </div>
+        <div class="hud-card" data-step="1">
+          <h4 data-i18n="kai.s1h">Say the word</h4>
+          <p class="dialog"><span class="who" data-i18n="kai.s1who">Her:</span> “KAI, देखो”</p>
+          <p class="dialog kai-says"><span class="who">KAI:</span> <span class="typeline" id="type-scene"></span></p>
+          <p class="latency"><span data-i18n="kai.latency">glance → Hindi voice</span> <b id="lat-1">0 ms</b></p>
+        </div>
+        <div class="hud-card" data-step="2">
+          <h4 data-i18n="kai.s2h">The note, finally certain</h4>
+          <p class="dialog kai-says"><span class="who">KAI:</span> <span class="typeline" id="type-note"></span></p>
+          <p data-i18n="kai.s2p">No stranger required. Not today, not ever again.</p>
+        </div>
+        <div class="hud-card" data-step="3">
+          <h4 data-i18n="kai.s3h">She pays. Herself.</h4>
+          <p class="dialog kai-says"><span class="who">KAI:</span> <span class="typeline" id="type-qr"></span></p>
+          <p data-i18n="kai.s3p">Any UPI QR code, read aloud in under half a second.</p>
+        </div>
+        <div class="hud-card" data-step="4">
+          <h4 data-i18n="kai.s4h">For ears that cannot hear, the back is a window</h4>
+          <p class="dialog screen-says"><span class="who" data-i18n="kai.s4who">Teacher:</span> <span class="typeline" id="type-caption"></span></p>
+          <p data-i18n="kai.s4p">The rear screen writes down the world in real time. The voice travels through bone, so real sounds stay open.</p>
+        </div>
+        <div class="hud-card" data-step="5">
+          <h4 data-i18n="kai.s5h">Nine honest components. ₹8,000.</h4>
+          <p data-i18n="kai.s5p">85 × 75 × 27 mm, 3D-printed in Gohana. The locket senses; a Raspberry Pi 4 in the pocket thinks. No internet anywhere.</p>
+        </div>
+      </div>
+      <div class="step-dots" id="kai-dots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ════════ 6 · SMART GLOVES — pinned 3D ════════ -->
+  <section id="gloves" class="pin" style="--pinlen:6.2" data-dwell="42">
+    <div class="pin-stage">
+      <canvas class="webgl" id="gloves-canvas" aria-label="3D model of the Smart Gloves"></canvas>
+      <div class="pin-head">
+        <p class="kicker" data-i18n="gl.kicker">Product 02 — for hands that already speak</p>
+        <h2 class="pin-title"><span data-i18n="gl.title0">Smart Gloves</span> <span class="thin" data-i18n="gl.title">— a voice for the hands</span></h2>
+      </div>
+      <div class="pin-hud" id="gloves-hud">
+        <div class="hud-card" data-step="0">
+          <h4 data-i18n="gl.s0h">Two gloves. Fourteen numbers. One voice.</h4>
+          <p data-i18n="gl.s0p">Four flex sensors along the fingers of each hand. A gyroscope on each wrist. Together they paint a precise mathematical portrait of every sign.</p>
+        </div>
+        <div class="hud-card" data-step="1">
+          <h4 data-i18n="gl.s1h">Fifty portraits per second</h4>
+          <p data-i18n="gl.s1p">Every bend of every finger, measured fifty times a second — to the degree.</p>
+        </div>
+        <div class="hud-card" data-step="2">
+          <h4 data-i18n="gl.s2h">He signs “पानी”</h4>
+          <p data-i18n="gl.s2p">Water. A word he has said with his hands ten thousand times, and no one ever heard.</p>
+        </div>
+        <div class="hud-card" data-step="3">
+          <h4 data-i18n="gl.s3h">Finger → chip → air</h4>
+          <p data-i18n="gl.s3p">The fourteen numbers travel over WiFi to a laptop nearby.</p>
+        </div>
+        <div class="hud-card" data-step="4">
+          <h4 data-i18n="gl.s4h">The forest decides</h4>
+          <p data-i18n="gl.s4p">A RandomForest classifier, trained on 1,500 of his gestures, recognises the portrait.</p>
+          <div class="clf" id="clf">
+            <div class="clf-row"><span>पानी <i>water</i></span><div class="clf-bar"><b id="clf-1"></b></div><em id="clf-1v">0%</em></div>
+            <div class="clf-row dim"><span>खाना <i>food</i></span><div class="clf-bar"><b id="clf-2"></b></div><em id="clf-2v">0%</em></div>
+            <div class="clf-row dim"><span>मदद <i>help</i></span><div class="clf-bar"><b id="clf-3"></b></div><em id="clf-3v">0%</em></div>
+          </div>
+        </div>
+        <div class="hud-card" data-step="5">
+          <h4 data-i18n="gl.s5h">The classroom hears him for the first time</h4>
+          <p class="dialog kai-says"><span class="who" data-i18n="gl.s5who">Speaker:</span> <span class="typeline" id="type-pani"></span></p>
+          <p class="gl-stats"><b>40+</b> <span data-i18n="gl.st1">ISL signs</span> · <b>82%+</b> <span data-i18n="gl.st2">accuracy</span> · <b>&lt;400ms</b> <span data-i18n="gl.st3">to voice</span></p>
+        </div>
+      </div>
+      <aside class="telemetry" id="telemetry" aria-hidden="true">
+        <p class="tele-head">LIVE · 50&nbsp;Hz</p>
+        <div class="tele-flex" id="tele-flex"></div>
+        <div class="tele-gyro" id="tele-gyro"></div>
+      </aside>
+      <div class="step-dots" id="gloves-dots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ════════ 7 · TOGETHER ════════ -->
+  <section id="together" data-dwell="12">
+    <div class="story-inner">
+      <p class="kicker" data-i18n="tg.kicker">When both exist</p>
+      <h2 class="story-title split">दो चुप्पियाँ। एक पुल।</h2>
+      <p class="story-sub" data-i18n="tg.sub">Two silences. One bridge.</p>
+      <div class="bridge" aria-hidden="true">
+        <div class="b-node b-her"><i></i><span data-i18n="tg.her">she cannot see</span></div>
+        <svg class="b-link" viewBox="0 0 600 120" preserveAspectRatio="none">
+          <path id="b-path1" d="M20,40 C200,0 400,0 580,40" fill="none"/>
+          <path id="b-path2" d="M580,80 C400,120 200,120 20,80" fill="none"/>
+        </svg>
+        <div class="b-node b-him"><i></i><span data-i18n="tg.him">he cannot hear</span></div>
+      </div>
+      <p class="story-body center" data-i18n="tg.body">In one house in Haryana, a grandmother who cannot see sits beside a grandson who cannot hear. He signs — the gloves speak — she hears him. She speaks — the locket writes — he reads her. They have lived in the same room for thirteen years. They met today.</p>
+    </div>
+  </section>
+
+  <!-- ════════ 8 · NUMBERS ════════ -->
+  <section id="numbers" data-dwell="10">
+    <div class="story-inner wide">
+      <p class="kicker" data-i18n="num.kicker">The numbers that matter</p>
+      <div class="num-grid">
+        <div class="num-cell"><p class="num" data-count="70" data-suffix="M+">0</p><p class="num-sub" data-i18n="num.n1">Indians with disabilities — more people than the United Kingdom</p></div>
+        <div class="num-cell"><p class="num" data-count="8000" data-prefix="₹" data-comma="1">0</p><p class="num-sub" data-i18n="num.n2">complete cost — 96% below imported devices</p></div>
+        <div class="num-cell"><p class="num" data-count="40" data-suffix="+">0</p><p class="num-sub" data-i18n="num.n3">Indian Sign Language signs, growing weekly</p></div>
+        <div class="num-cell"><p class="num" data-count="400" data-prefix="&lt;" data-suffix="ms">0</p><p class="num-sub" data-i18n="num.n4">from glance or gesture to a Hindi voice</p></div>
+      </div>
+      <div class="num-row2">
+        <span><b data-count="82" data-suffix="%+">0</b> <i data-i18n="num.s1">sign accuracy</i></span>
+        <span><b data-count="50" data-suffix="Hz">0</b> <i data-i18n="num.s2">sensor sampling</i></span>
+        <span><b data-count="1500" data-comma="1">0</b> <i data-i18n="num.s3">training gestures</i></span>
+        <span><b>0</b> <i data-i18n="num.s4">internet required</i></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 9 · ARCHITECTURE ════════ -->
+  <section id="architecture" data-dwell="14">
+    <div class="story-inner wide">
+      <p class="kicker" data-i18n="arch.kicker">How it thinks</p>
+      <h2 class="story-title split" data-i18n="arch.title">No magic. Just honest engineering.</h2>
+      <div class="arch-block" data-arch="kai">
+        <h3><span class="arch-tag">KAI</span> <span data-i18n="arch.kai">the seeing pipeline</span></h3>
+        <div class="arch-flow" id="arch-kai"></div>
+      </div>
+      <div class="arch-block" data-arch="gloves">
+        <h3><span class="arch-tag g">GLOVES</span> <span data-i18n="arch.gl">the speaking pipeline</span></h3>
+        <div class="arch-flow" id="arch-gloves"></div>
+      </div>
+      <p class="arch-note" data-i18n="arch.note">Every model runs on hardware you can hold. Nothing leaves the room. The internet is optional, never assumed.</p>
+    </div>
+  </section>
+
+  <!-- ════════ 10 · ISL SIGNS ════════ -->
+  <section id="signs" data-dwell="12">
+    <div class="story-inner wide">
+      <p class="kicker" data-i18n="signs.kicker">The vocabulary</p>
+      <h2 class="story-title split" data-i18n="signs.title">44 signs the gloves already speak</h2>
+      <p class="story-sub" data-i18n="signs.sub">Touch a word — see its sensor portrait, hear its voice.</p>
+      <div class="signs-grid" id="signs-grid"></div>
+    </div>
+    <div class="sign-modal" id="sign-modal" role="dialog" aria-modal="true" aria-label="Sign detail">
+      <div class="sm-card">
+        <button class="sm-close" id="sm-close" aria-label="Close">×</button>
+        <p class="sm-word" id="sm-word">पानी</p>
+        <p class="sm-en" id="sm-en">water</p>
+        <div class="sm-portrait" id="sm-portrait"></div>
+        <p class="sm-legend"><span data-i18n="signs.legend1">8 flex channels</span><span data-i18n="signs.legend2">6 motion channels</span></p>
+        <button class="sm-speak" id="sm-speak"><span data-i18n="signs.speak">▶ hear it speak</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 11 · JOURNEY ════════ -->
+  <section id="journey" data-dwell="10">
+    <div class="story-inner wide">
+      <p class="kicker" data-i18n="jr.kicker">The journey</p>
+      <h2 class="story-title split" data-i18n="jr.title">From Gohana to Japan.</h2>
+      <div class="journey-track" id="journey-track">
+        <svg class="jr-svg" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <path id="jr-path" d="M40,200 C220,80 320,230 480,140 C620,60 700,220 860,150 C980,100 1060,80 1160,60" fill="none"/>
+          <path id="jr-path-lit" d="M40,200 C220,80 320,230 480,140 C620,60 700,220 860,150 C980,100 1060,80 1160,60" fill="none"/>
+        </svg>
+        <div class="jr-stations" id="jr-stations"></div>
+      </div>
+      <p class="jr-note" data-i18n="jr.note">Selected at School and Block level. District is next. The road ends at the Sakura Science Programme, Japan.</p>
+    </div>
+  </section>
+
+  <!-- ════════ 12 · CREATOR ════════ -->
+  <section id="creator" data-dwell="12">
+    <div class="story-inner wide">
+      <p class="kicker" data-i18n="cr.kicker">Built by one person</p>
+      <div class="creator-grid">
+        <div class="creator-id">
+          <div class="iris" id="iris" aria-hidden="true"><canvas id="iris-canvas"></canvas></div>
+          <h2 class="creator-name split">Atul Malik</h2>
+          <p class="creator-meta" data-i18n="cr.meta">16 · Class 11 · Holy Family Convent School, Gohana, Haryana</p>
+          <p class="creator-line" data-i18n="cr.line">No team. No lab. No funding. A bedroom in Gohana, a soldering iron, and a refusal to look away.</p>
+          <div class="skill-chips" id="skill-chips"></div>
+        </div>
+        <div class="creator-projects">
+          <h3 data-i18n="cr.projh">Current projects</h3>
+          <ol class="proj-list" id="proj-list"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 13 · FOOTER ════════ -->
+  <footer id="footer" data-dwell="10">
+    <div class="footer-stage">
+      <canvas id="footer-canvas" aria-label="Draw with your cursor to leave light"></canvas>
+      <div class="footer-overlay">
+        <h2 class="footer-title">अपनी रोशनी<br>छोड़ जाइए</h2>
+        <p class="footer-sub" data-i18n="ft.sub">Draw here with your cursor. Your light stays on this page — like this project, it does not switch off.</p>
+        <p class="footer-count"><b id="marks-count">0</b> <span data-i18n="ft.count">lights left behind so far</span></p>
+      </div>
+    </div>
+    <div class="footer-base">
+      <p class="fb-credit" data-i18n="ft.credit">दृष्टि · Project DRISHTI — designed, engineered &amp; coded by Atul Malik, 16. Gohana, Haryana, India. Built for Manak Inspire 2026 with ₹0 and sleepless nights.</p>
+      <p class="fb-small" data-i18n="ft.small">Runs fully offline · no trackers · no servers — Three.js (MIT), Tiro Devanagari Hindi, Noto Sans Devanagari &amp; Space Grotesk (SIL OFL)</p>
+    </div>
+  </footer>
+
+</main>
+
+<script src="js/vendor/three.min.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/scenes/shared.js" defer></script>
+<script src="js/scenes/locket.js" defer></script>
+<script src="js/scenes/gloves.js" defer></script>
+<script src="js/effects.js" defer></script>
+<script src="js/demo.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
