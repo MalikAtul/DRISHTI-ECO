@@ -32,8 +32,12 @@ python3 -m http.server 8000      # then open http://localhost:8000
 | Control | What it does |
 | --- | --- |
 | **हिं / EN** (top right) | Switches the whole site between Hindi and English |
+| **Detailed** (top right) | Unfolds the long version — bill of materials, power budget, comparison table, the 14-number feature vector, accuracy by sign |
 | **▶ Demo** (top right) | Presentation mode: fullscreen, self-scrolling, loops. `Space` pauses, `Esc` exits |
+| **Pick it up / Try it on** | Opens the hands-on 3D **Explorer** for each product |
+| **In the Explorer** | Drag to rotate · scroll/pinch to zoom · tap a glowing point for component info · pull the exploded-view slider (locket) · play real signs like पानी (gloves) · Auto-spin · X-ray · Reset |
 | **Scroll** | Drives both 3D product stories step by step |
+| **KAI orb** (corner) | A little companion that watches the cursor and whispers context; click to mute |
 | **ISL signs** | Click any sign → its live sensor portrait + spoken Hindi (where OS voices exist) |
 | **Footer** | Draw with the cursor — your light is stored on this page (localStorage) |
 
@@ -42,11 +46,15 @@ python3 -m http.server 8000      # then open http://localhost:8000
 ```
 index.html              the whole story, one page
 css/main.css            design system (ink · paper · saffron)
-js/data.js              every word in both languages, hardware manifests, 44 ISL signs
+js/data.js              every word in both languages, hardware manifests, ISL signs, specs, BOM
 js/core.js              engine: clock, cursor, i18n, reveals, proximity type
-js/scenes/shared.js     three.js toolkit (env, labels, rig, keyframes)
-js/scenes/locket.js     the KAI Locket — modelled part by part, exploded view included
-js/scenes/gloves.js     the Smart Gloves — articulated fingers, live data, "पानी"
+js/scenes/shared.js     three.js toolkit (env, labels, rig, keyframes, orbit control, x-ray)
+js/scenes/models.js     reusable KAI + glove model builders shared by the story and the explorer
+js/scenes/locket.js     the KAI Locket scroll story — chain, vision cone, exploded view
+js/scenes/gloves.js     the Smart Gloves scroll story — live data, "पानी"
+js/explorer.js          hands-on 3D viewer: grab-to-turn, hotspots, exploded slider, poses, x-ray
+js/content.js           deep-dive blocks (use cases, BOM, power, comparison, accuracy) + detailed mode
+js/companion.js         "KAI", the cursor-aware corner companion
 js/effects.js           overture, hero field, veil, waveform, signs, journey, footer
 js/demo.js              presentation mode
 js/main.js              boot

@@ -152,7 +152,8 @@
   D.revealify = function () {
     var sel = '.kicker, .story-title, .story-sub, .story-body, .veil-wrap, .note-pair, .hint, .wave-stage, .wave-caption, ' +
               '.divide-grid, .divide-punch, .bridge, .num-cell, .num-row2, .arch-block, .arch-note, .signs-grid, ' +
-              '.journey-track, .jr-note, .creator-grid, .footer-base, #signs .story-sub';
+              '.journey-track, .jr-note, .creator-grid, .footer-base, #signs .story-sub, ' +
+              '.use-card, .tech-card, .compare, .cmp-h, .reveal-deep, .bom-total';
     var els = document.querySelectorAll(sel);
     for (var i = 0; i < els.length; i++) {
       if (els[i].closest('.pin-stage')) continue;

@@ -21,6 +21,7 @@
     var maxY = document.documentElement.scrollHeight - innerHeight;
     var lastY = 0;
     els.forEach(function (sec) {
+      if (sec.offsetParent === null) return;          /* skip hidden (detailed-mode) sections */
       var top = Math.min(sec.offsetTop, maxY);
       var dwell = parseFloat(sec.getAttribute('data-dwell')) || 8;
       var dist = Math.abs(top - lastY);

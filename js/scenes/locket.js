@@ -24,9 +24,8 @@
 
   /* ------- references filled during build ------- */
   var assembly, swing, locket, shellF, shellB, cone, coneRing1, coneRing2,
-      holo, notePlane, qrPlane, screenTex, screenGlow, parts = [],
+      holo, notePlane, qrPlane, screenGlow, parts = [],
       dustPts, coneParts, ripples = [], micGlow, lensGlint;
-  var screenCtx, screenCanvas, screenLine = '', screenChars = 0;
   var sway = { a: 0, v: 0, ax: 0, vx: 0 };
   var K = [
     { cam: [0.00, 0.05, 4.60], look: [0.00, 0.05, 0.00], yaw: 0.00, cone: 0, holo: 0, note: 0, qr: 0, scr: 0, expl: 0 },
@@ -38,59 +37,7 @@
   ];
   var sampled = {};
 
-  /* ============ materials ============ */
-  function materials() {
-    var env = t3.envMap();
-    return {
-      body:   new T.MeshStandardMaterial({ color: 0x0f1217, metalness: .62, roughness: .48, envMap: env, envMapIntensity: .5 }),
-      saff:   new T.MeshStandardMaterial({ color: 0xb8722b, metalness: .85, roughness: .28, envMap: env, envMapIntensity: .85 }),
-      dark:   new T.MeshStandardMaterial({ color: 0x161a21, metalness: .8, roughness: .4, envMap: env, envMapIntensity: .45 }),
-      glass:  new T.MeshStandardMaterial({ color: 0x0a1018, metalness: 1, roughness: .07, envMap: env, envMapIntensity: 1.1 }),
-      steel:  new T.MeshStandardMaterial({ color: 0x8d96a0, metalness: .9, roughness: .32, envMap: env, envMapIntensity: .7 }),
-      copper: new T.MeshStandardMaterial({ color: 0xc97b3a, metalness: .9, roughness: .35, envMap: env, envMapIntensity: .7 })
-    };
-  }
-
-  /* ============ PCB texture painter ============ */
-  function pcbTexture(base, silk, label, seed) {
-    return t3.canvasTexture(256, 128, function (ctx, w, h) {
-      ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
-      var rnd = D.seeded(seed || label || 'pcb');
-      ctx.strokeStyle = silk; ctx.lineWidth = 2; ctx.globalAlpha = .5;
-      for (var i = 0; i < 10; i++) {                       /* traces */
-        ctx.beginPath();
-        var x = rnd() * w, y = rnd() * h;
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + (rnd() - .5) * 90, y);
-        ctx.lineTo(x + (rnd() - .5) * 90, y + (rnd() - .5) * 60);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#d8b75a';                           /* pads */
-      for (var p = 0; p < 14; p++) ctx.fillRect(8 + p * 17, h - 12, 9, 7);
-      for (var q = 0; q < 14; q++) ctx.fillRect(8 + q * 17, 5, 9, 7);
-      if (label) {
-        ctx.fillStyle = 'rgba(242,237,227,.85)';
-        ctx.font = '600 17px "Space Grotesk", sans-serif';
-        ctx.fillText(label, 12, h / 2 + 6);
-      }
-    });
-  }
-
-  function board(w, h, texBase, silk, label, chips) {
-    var g = new T.Group();
-    var tex = pcbTexture(texBase, silk, label, label);
-    var m = new T.Mesh(new T.BoxGeometry(w, h, .022),
-      new T.MeshStandardMaterial({ map: tex, roughness: .55, metalness: .25 }));
-    g.add(m);
-    (chips || []).forEach(function (c) {
-      var chip = new T.Mesh(new T.BoxGeometry(c[2], c[3], c[4] || .03),
-        new T.MeshStandardMaterial({ color: c[5] || 0x101114, roughness: .35, metalness: .6 }));
-      chip.position.set(c[0], c[1], .025);
-      g.add(chip);
-    });
-    return g;
-  }
+  var locketModel = null;
 
   /* ============ build everything ============ */
   function build() {
@@ -98,223 +45,39 @@
     rig = new t3.Rig(canvas, 38);
     var scene = rig.scene;
     t3.studio(scene);
-    var M = materials();
-
     swing = new T.Group(); swing.position.set(0, 2.7, 0); scene.add(swing);
     assembly = new T.Group(); assembly.position.set(0, -2.7, 0); swing.add(assembly);
-    locket = new T.Group(); assembly.add(locket);
 
-    /* ---- shell halves (rounded, with real openings) ---- */
-    var shellShapeF = (function () {
-      var s = new T.Shape();
-      var w = 1.7, h = 1.5, r = .52, x = -w / 2, y = -h / 2;
-      s.moveTo(x + r, y);
-      s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-      s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
-      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-      var hole = new T.Path();
-      hole.absarc(0, .28, .27, 0, Math.PI * 2, true);      /* the eye opening */
-      s.holes.push(hole);
-      return s;
-    })();
-    var shellShapeB = (function () {
-      var s = new T.Shape();
-      var w = 1.7, h = 1.5, r = .52, x = -w / 2, y = -h / 2;
-      s.moveTo(x + r, y);
-      s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-      s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
-      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-      var win = new T.Path();                              /* screen window */
-      var ww = .86, wh = .64, wr = .1, wx = -ww / 2, wy = -.02 - wh / 2;
-      win.moveTo(wx + wr, wy);
-      win.lineTo(wx + ww - wr, wy); win.quadraticCurveTo(wx + ww, wy, wx + ww, wy + wr);
-      win.lineTo(wx + ww, wy + wh - wr); win.quadraticCurveTo(wx + ww, wy + wh, wx + ww - wr, wy + wh);
-      win.lineTo(wx + wr, wy + wh); win.quadraticCurveTo(wx, wy + wh, wx, wy + wh - wr);
-      win.lineTo(wx, wy + wr); win.quadraticCurveTo(wx, wy, wx + wr, wy);
-      s.holes.push(win);
-      return s;
-    })();
-    function shellGeo(shape) {
-      var g = new T.ExtrudeGeometry(shape, { depth: .16, bevelEnabled: true, bevelThickness: .055, bevelSize: .055, bevelSegments: 5, curveSegments: 26 });
-      g.center();
-      return g;
-    }
-    shellF = new T.Mesh(shellGeo(shellShapeF), M.body); shellF.position.z = .135; locket.add(shellF);
-    shellB = new T.Mesh(shellGeo(shellShapeB), M.body); shellB.position.z = -.135; locket.add(shellB);
+    /* the locket body + 9 parts + live screen come from the shared builder */
+    locketModel = t3.buildLocket();
+    locket = locketModel.group; assembly.add(locket);
+    parts = locketModel.parts;
+    shellF = locketModel.shellF; shellB = locketModel.shellB;
+    lensGlint = locketModel.lensGlint; micGlow = locketModel.micGlow;
+    screenGlow = locketModel.screen.glow;
 
-    /* ---- lens bezel on the front shell (shellF local: front face ≈ z .135) ---- */
-    var bezel = new T.Mesh(new T.TorusGeometry(.27, .034, 18, 48), M.saff);
-    bezel.position.set(0, .28, .135); shellF.add(bezel);
-
-    /* ---- speaker grille (front, lower-left) ---- */
-    var grilleTex = t3.canvasTexture(128, 128, function (ctx) {
-      ctx.fillStyle = '#12151a'; ctx.fillRect(0, 0, 128, 128);
-      ctx.fillStyle = '#05070a';
-      for (var r = 0; r < 5; r++) {
-        var n = 1 + r * 6;
-        for (var i = 0; i < n; i++) {
-          var a = (i / n) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.arc(64 + Math.cos(a) * r * 11, 64 + Math.sin(a) * r * 11, 3.4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    });
-    var grille = new T.Mesh(new T.CircleGeometry(.165, 36),
-      new T.MeshStandardMaterial({ map: grilleTex, roughness: .8, metalness: .3 }));
-    grille.position.set(-.36, -.33, .137); shellF.add(grille);
-    var grilleRim = new T.Mesh(new T.TorusGeometry(.168, .012, 10, 40), M.dark);
-    grilleRim.position.copy(grille.position); shellF.add(grilleRim);
-
-    /* ---- mic port + button + USB ---- */
-    var mic = new T.Mesh(new T.CircleGeometry(.022, 16), new T.MeshBasicMaterial({ color: 0x000000 }));
-    mic.position.set(.38, .52, .137); shellF.add(mic);
-    var micRing = new T.Mesh(new T.TorusGeometry(.03, .007, 8, 24), M.dark);
-    micRing.position.copy(mic.position); shellF.add(micRing);
-    micGlow = t3.glow('rgba(255,158,44,1)', .5, 0);
-    micGlow.position.set(.38, .52, .18); shellF.add(micGlow);
-    var btn = new T.Mesh(new T.CapsuleGeometry(.035, .12, 6, 12), M.saff);
-    btn.rotation.z = Math.PI / 2; btn.position.set(.86, .22, 0); locket.add(btn);
-    var usb = new T.Mesh(new T.BoxGeometry(.2, .05, .07), M.dark);
-    usb.position.set(0, -.76, 0); locket.add(usb);
-
-    /* ---- etched दृष्टि on the front ---- */
-    var etchTex = t3.canvasTexture(256, 96, function (ctx) {
-      ctx.clearRect(0, 0, 256, 96);
-      ctx.font = '400 44px "Tiro Devanagari Hindi", serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(255,170,80,.5)';
-      ctx.fillText('दृष्टि', 128, 44);
-    });
-    var etch = new T.Mesh(new T.PlaneGeometry(.5, .19),
-      new T.MeshBasicMaterial({ map: etchTex, transparent: true, depthWrite: false, opacity: .8 }));
-    etch.position.set(.3, -.36, .139); shellF.add(etch);
-
-    /* ---- bail + chain (instanced links) ---- */
-    var bail = new T.Mesh(new T.TorusGeometry(.085, .024, 12, 28), M.dark);
-    bail.position.set(0, .84, 0); assembly.add(bail);
+    /* ---- chain (the wearable presentation — scroll story only) ---- */
+    var chainMat = new T.MeshStandardMaterial({ color: 0x161a21, metalness: .8, roughness: .4, envMap: t3.envMap(), envMapIntensity: .45 });
     function chainStrand(side) {
-      var pts = [
+      var curve = new T.CatmullRomCurve3([
         new T.Vector3(side * .04, .9, 0),
         new T.Vector3(side * .52, 1.55, -.18),
         new T.Vector3(side * 1.02, 2.32, -.38),
         new T.Vector3(side * 1.42, 3.15, -.55)
-      ];
-      var curve = new T.CatmullRomCurve3(pts);
-      var n = 26;
-      var linkGeo = new T.TorusGeometry(.05, .015, 8, 18);
-      var inst = new T.InstancedMesh(linkGeo, M.dark, n);
+      ]);
+      var n = 26, inst = new T.InstancedMesh(new T.TorusGeometry(.05, .015, 8, 18), chainMat, n);
       var mtx = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), scl = new T.Vector3(1, 1, 1);
       var frames = curve.computeFrenetFrames(n, false);
       for (var i = 0; i < n; i++) {
-        var t = i / (n - 1);
-        var p = curve.getPointAt(t);
-        var tan = frames.tangents[i];
+        var p = curve.getPointAt(i / (n - 1)), tan = frames.tangents[i];
         q.setFromUnitVectors(up, tan);
-        var roll = new T.Quaternion().setFromAxisAngle(tan, (i % 2) * Math.PI / 2 + .2);
-        q.premultiply(roll);
-        mtx.compose(p, q, scl);
-        inst.setMatrixAt(i, mtx);
+        q.premultiply(new T.Quaternion().setFromAxisAngle(tan, (i % 2) * Math.PI / 2 + .2));
+        mtx.compose(p, q, scl); inst.setMatrixAt(i, mtx);
       }
-      inst.instanceMatrix.needsUpdate = true;
-      return inst;
+      inst.instanceMatrix.needsUpdate = true; return inst;
     }
     assembly.add(chainStrand(1));
     assembly.add(chainStrand(-1));
-
-    /* ---- internal components (the nine honest parts) ---- */
-    function addPart(id, group, pos) {
-      group.position.fromArray(pos);
-      group.userData.home = new T.Vector3().fromArray(pos);
-      var def = null;
-      for (var i = 0; i < D.KAI_PARTS.length; i++) if (D.KAI_PARTS[i].id === id) def = D.KAI_PARTS[i];
-      group.userData.dir = new T.Vector3().fromArray(def ? def.dir : [0, 0, 1]);
-      group.userData.def = def;
-      locket.add(group);
-      parts.push(group);
-      return group;
-    }
-
-    /* camera module — barrel reaches through the front opening */
-    var cam = new T.Group();
-    cam.add(board(.34, .34, '#10401b', '#1d6b30', '', [[0, -.1, .1, .08, .03]]));
-    var barrel = new T.Mesh(new T.CylinderGeometry(.22, .24, .17, 32), M.dark);
-    barrel.rotation.x = Math.PI / 2; barrel.position.z = .12; cam.add(barrel);
-    var lensRing2 = new T.Mesh(new T.TorusGeometry(.155, .018, 12, 36), M.dark);
-    lensRing2.position.z = .205; cam.add(lensRing2);
-    var glassEl = new T.Mesh(new T.SphereGeometry(.15, 32, 20), M.glass);
-    glassEl.scale.set(1, 1, .42); glassEl.position.z = .185; cam.add(glassEl);
-    var aperture = new T.Mesh(new T.CircleGeometry(.085, 24),
-      new T.MeshBasicMaterial({ color: 0x05070d }));
-    aperture.position.z = .195; cam.add(aperture);
-    lensGlint = new T.Mesh(new T.CircleGeometry(.05, 20),
-      new T.MeshBasicMaterial({ color: 0x6f86ff, transparent: true, opacity: .55, blending: T.AdditiveBlending, depthWrite: false }));
-    lensGlint.position.set(.045, .04, .2); cam.add(lensGlint);
-    var led = new T.Mesh(new T.SphereGeometry(.018, 10, 10),
-      new T.MeshBasicMaterial({ color: 0x8fe8ff }));
-    led.position.set(.2, .2, .19); cam.add(led);
-    addPart('camera', cam, [0, .28, .09]);
-
-    /* Raspberry Pi Zero 2WH */
-    var pz = board(1.16, .54, '#0f3d18', '#1d6b30', 'Pi Zero 2WH',
-      [[-.18, 0, .26, .26, .035, 0x14161a], [.32, 0, .2, .14, .03, 0x2a2e36], [-.45, .14, .12, .1, .025, 0x101114]]);
-    addPart('pizero', pz, [0, -.14, .04]);
-
-    /* INMP441 mic board */
-    var micB = board(.22, .17, '#2a1b3d', '#5b3f86', '', [[0, 0, .07, .05, .02, 0x9aa3ad]]);
-    addPart('mic', micB, [.38, .5, .02]);
-
-    /* ILI9341 display module (faces backwards) */
-    var scr = new T.Group();
-    scr.add(board(1.06, .8, '#5a1212', '#a33', 'ILI9341', []));
-    screenCanvas = D.makeCanvas(320, 240);
-    screenCtx = screenCanvas.getContext('2d');
-    screenTex = new T.CanvasTexture(screenCanvas);
-    var scrFace = new T.Mesh(new T.PlaneGeometry(.9, .68),
-      new T.MeshBasicMaterial({ map: screenTex }));
-    scrFace.rotation.y = Math.PI; scrFace.position.z = -.02; scr.add(scrFace);
-    var scrGlass = new T.Mesh(new T.PlaneGeometry(.96, .73), M.glass);
-    scrGlass.rotation.y = Math.PI; scrGlass.position.z = -.028; scrGlass.material = scrGlass.material.clone();
-    scrGlass.material.transparent = true; scrGlass.material.opacity = .22; scr.add(scrGlass);
-    screenGlow = t3.glow('rgba(143,232,255,1)', 1.6, 0);
-    screenGlow.position.z = -.5; scr.add(screenGlow);
-    addPart('screen', scr, [0, -.02, -.12]);
-
-    /* PAM8403 amp */
-    addPart('amp', board(.26, .18, '#5a1212', '#a33', '', [[0, 0, .09, .09, .02]]), [-.5, -.05, .02]);
-
-    /* bone-conduction speaker */
-    var bone = new T.Group();
-    var puck = new T.Mesh(new T.CylinderGeometry(.13, .13, .07, 28), M.steel);
-    puck.rotation.x = Math.PI / 2; bone.add(puck);
-    var puckTop = new T.Mesh(new T.CylinderGeometry(.09, .09, .02, 24), M.dark);
-    puckTop.rotation.x = Math.PI / 2; puckTop.position.z = .045; bone.add(puckTop);
-    addPart('bone', bone, [-.36, -.33, .12]);
-
-    /* TP4056 + MT3608 */
-    addPart('tp4056', board(.34, .2, '#0d2a52', '#2a64b8', 'TP4056', [[-.1, 0, .08, .06, .02], [.1, 0, .05, .05, .015, 0xd8b75a]]), [-.2, -.52, -.04]);
-    var boost = new T.Group();
-    boost.add(board(.3, .18, '#2a1b3d', '#5b3f86', 'MT3608', []));
-    var coil = new T.Mesh(new T.CylinderGeometry(.05, .05, .045, 18), M.copper);
-    coil.rotation.x = Math.PI / 2; coil.position.set(.06, 0, .035); boost.add(coil);
-    addPart('boost', boost, [.22, -.52, -.04]);
-
-    /* LiPo pouch */
-    var lipoTex = t3.canvasTexture(256, 128, function (ctx, w, h) {
-      ctx.fillStyle = '#b9bec6'; ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(0,0,0,.16)';
-      for (var i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(0, i * 16); ctx.lineTo(w, i * 16 + 6); ctx.stroke(); }
-      ctx.fillStyle = '#3c424c'; ctx.fillRect(26, 38, 204, 52);
-      ctx.fillStyle = '#e8e4da'; ctx.font = '600 25px "Space Grotesk", sans-serif';
-      ctx.fillText('LiPo 2000 mAh', 38, 72);
-    });
-    var lipo = new T.Group();
-    var pouch = new T.Mesh(t3.roundedBox(.56, .4, .1, .07),
-      new T.MeshStandardMaterial({ map: lipoTex, roughness: .5, metalness: .55 }));
-    lipo.add(pouch);
-    addPart('lipo', lipo, [0, .5, -.07]);
 
     /* ---- exploded-view labels + leader lines ---- */
     D.fontsReady.then(function () {
@@ -505,44 +268,8 @@
     if (i === 3) D.typeInto(els.qr, D.t('type.qr'), 22); else D.untype(els.qr);
     if (i === 4) {
       D.typeInto(els.cap, D.t('type.caption'), 24);
-      screenLine = D.t('type.caption'); screenChars = 0;
+      locketModel.screen.setLine(D.t('type.caption'));
     } else D.untype(els.cap);
-  }
-
-  /* ============ live rear screen ============ */
-  function drawScreen(t, boost) {
-    var ctx = screenCtx, w = 320, h = 240;
-    ctx.fillStyle = '#02060a'; ctx.fillRect(0, 0, w, h);
-    /* header */
-    ctx.fillStyle = 'rgba(143,232,255,.14)'; ctx.fillRect(0, 0, w, 34);
-    ctx.fillStyle = '#79d97c'; ctx.beginPath(); ctx.arc(18, 17, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#8fe8ff'; ctx.font = '600 15px "Space Grotesk", sans-serif';
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText('KAI · LIVE CAPTIONS', 32, 18);
-    /* caption text (types in) */
-    if (screenChars < screenLine.length) screenChars += .8;
-    var text = screenLine.slice(0, Math.floor(screenChars));
-    ctx.font = '500 26px "Noto Sans Devanagari", sans-serif';
-    ctx.fillStyle = '#d9f5ff';
-    var words = text.split(' '), line = '', y = 92, lh = 38;
-    for (var i = 0; i < words.length; i++) {
-      var probe = line ? line + ' ' + words[i] : words[i];
-      if (ctx.measureText(probe).width > w - 40) { ctx.fillText(line, 20, y); line = words[i]; y += lh; }
-      else line = probe;
-    }
-    ctx.fillText(line + (Math.floor(t * 2) % 2 ? '▍' : ''), 20, y);
-    /* waveform */
-    ctx.strokeStyle = 'rgba(143,232,255,.65)'; ctx.lineWidth = 2; ctx.beginPath();
-    for (var x = 0; x <= w; x += 4) {
-      var amp = 12 * boost * (0.4 + 0.6 * Math.sin(x * .07 + t * 7) * Math.sin(x * .013 + t * 2.3));
-      var yy = 205 + amp * Math.sin(x * .3 + t * 14);
-      x === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
-    }
-    ctx.stroke();
-    /* scanlines */
-    ctx.fillStyle = 'rgba(0,0,0,.16)';
-    for (var sy = 0; sy < h; sy += 4) ctx.fillRect(0, sy, w, 1);
-    screenTex.needsUpdate = true;
   }
 
   /* ============ per-frame update ============ */
@@ -579,16 +306,9 @@
 
     /* explode */
     var ex = k.expl;
-    shellF.position.z = .135 + ex * 1.35;
-    shellF.position.y = ex * .25;
-    shellF.rotation.y = ex * .35;
-    shellB.position.z = -.135 - ex * 1.45;
-    shellB.position.y = ex * .15;
-    shellB.rotation.y = -ex * .3;
+    locketModel.setExplode(ex);
     for (var i = 0; i < parts.length; i++) {
       var g = parts[i], u = g.userData;
-      g.position.copy(u.home).addScaledVector(u.dir, ex * 1.15);
-      g.rotation.z = ex * .15 * (i % 2 ? 1 : -1);
       if (u.label) {
         var lo = D.clamp((ex - .4 - i * .045) * 4, 0, 1);
         u.label.material.opacity = lo;
@@ -655,7 +375,7 @@
     screenAccT += dt;
     if (screenAccT > .08 && (k.scr > .02 || k.expl > .05 || s > 3.2)) {
       screenAccT = 0;
-      drawScreen(t, Math.max(.15, k.scr));
+      locketModel.screen.draw(t, Math.max(.15, k.scr));
     }
     screenGlow.material.opacity = k.scr * .5;
     ripples.forEach(function (rr2, idx2) {

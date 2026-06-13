@@ -19,9 +19,11 @@
     D.journey();
     D.creator();
     D.footer();
+    if (D.content) D.content.init();
     D.revealify();
     D.countify();
     D.fontsReady.then(function () { D.splitify(); });
+    if (D.companion) D.companion.init();
     if (D.demo) D.demo.init();
   }
 

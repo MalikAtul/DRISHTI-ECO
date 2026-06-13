@@ -239,4 +239,136 @@
     }
     return out;
   };
+
+  /* ---------- project a world point to canvas pixels (hotspots) ---------- */
+  t3.project = function (rig, v3) {
+    var v = v3.clone().project(rig.camera);
+    var w = rig.canvas.clientWidth, h = rig.canvas.clientHeight;
+    return { x: (v.x * .5 + .5) * w, y: (-v.y * .5 + .5) * h, behind: v.z > 1 };
+  };
+
+  /* ---------- premium injection-moulded shell material (clearcoat) ---------- */
+  t3.shellMaterial = function (color, opt) {
+    opt = opt || {};
+    var env = t3.envMap();
+    if (T.MeshPhysicalMaterial) {
+      return new T.MeshPhysicalMaterial({
+        color: color, metalness: opt.metalness == null ? .35 : opt.metalness,
+        roughness: opt.roughness == null ? .42 : opt.roughness,
+        clearcoat: opt.clearcoat == null ? .85 : opt.clearcoat,
+        clearcoatRoughness: opt.ccRough == null ? .25 : opt.ccRough,
+        envMap: env, envMapIntensity: opt.envI == null ? .55 : opt.envI
+      });
+    }
+    return new T.MeshStandardMaterial({ color: color, metalness: .5, roughness: .45, envMap: env, envMapIntensity: .5 });
+  };
+
+  /* ---------- orbit controller (drag-rotate · wheel/pinch-zoom) ---------- */
+  /* frame-rate-independent damping; unified pointer + touch; auto-rotate */
+  t3.Orbit = function (rig, opt) {
+    opt = opt || {};
+    var cam = rig.camera, dom = rig.canvas, self = this;
+    this.enabled = true;
+    this.autoRotate = !!opt.autoRotate;
+    this.autoSpeed = opt.autoSpeed == null ? .28 : opt.autoSpeed;
+    this.target = new T.Vector3(opt.tx || 0, opt.ty || 0, opt.tz || 0);
+    var minR = opt.minR || 2.4, maxR = opt.maxR || 16;
+    var minPhi = opt.minPhi == null ? .22 : opt.minPhi;
+    var maxPhi = opt.maxPhi == null ? Math.PI - .22 : opt.maxPhi;
+    var sph = { r: opt.r || 6, theta: opt.theta || 0, phi: opt.phi == null ? Math.PI / 2 : opt.phi };
+    var goal = { r: sph.r, theta: sph.theta, phi: sph.phi };
+    var initial = { r: goal.r, theta: goal.theta, phi: goal.phi };
+    var initialTarget = this.target.clone();
+    var ptrs = {}, nptr = 0, lastPinch = 0, dragging = false;
+    this._active = false;
+
+    function down(e) {
+      if (!self.enabled) return;
+      try { dom.setPointerCapture(e.pointerId); } catch (x) {}
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; nptr++;
+      dragging = true; self._active = true;
+      dom.style.cursor = 'grabbing';
+    }
+    function move(e) {
+      if (!self.enabled || !ptrs[e.pointerId]) return;
+      var prev = ptrs[e.pointerId], cx = e.clientX, cy = e.clientY;
+      if (nptr >= 2) {
+        var ks = Object.keys(ptrs), a = ptrs[ks[0]], b = ptrs[ks[1]];
+        var d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (lastPinch) goal.r = D.clamp(goal.r * (lastPinch / (d || 1)), minR, maxR);
+        lastPinch = d;
+      } else {
+        goal.theta -= (cx - prev.x) * .0095;
+        goal.phi = D.clamp(goal.phi - (cy - prev.y) * .0095, minPhi, maxPhi);
+      }
+      ptrs[e.pointerId] = { x: cx, y: cy };
+    }
+    function up(e) {
+      if (ptrs[e.pointerId]) { delete ptrs[e.pointerId]; nptr = Math.max(0, nptr - 1); }
+      if (nptr < 2) lastPinch = 0;
+      if (!nptr) { dragging = false; dom.style.cursor = 'grab'; }
+    }
+    function wheel(e) {
+      if (!self.enabled) return;
+      e.preventDefault();
+      goal.r = D.clamp(goal.r * (1 + (e.deltaY > 0 ? .09 : -.09)), minR, maxR);
+      self._active = true;
+    }
+    dom.addEventListener('pointerdown', down);
+    addEventListener('pointermove', move, { passive: true });
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    dom.addEventListener('wheel', wheel, { passive: false });
+    dom.style.cursor = 'grab';
+
+    this.dragging = function () { return dragging; };
+    this.nudge = function (dTheta) { goal.theta += dTheta; };
+    this.setTarget = function (x, y, z) { self.target.set(x, y, z); };
+    this.frame = function (r, theta, phi) {            /* fly to a framing */
+      if (r != null) goal.r = D.clamp(r, minR, maxR);
+      if (theta != null) goal.theta = theta;
+      if (phi != null) goal.phi = D.clamp(phi, minPhi, maxPhi);
+    };
+    this.reset = function () {
+      goal.r = initial.r; goal.theta = initial.theta; goal.phi = initial.phi;
+      self.target.copy(initialTarget);
+    };
+    this.update = function (dt) {
+      if (self.autoRotate && !dragging) goal.theta += self.autoSpeed * dt;
+      var k = D.clamp(dt * 9, 0, 1);
+      sph.r += (goal.r - sph.r) * k;
+      sph.theta += (goal.theta - sph.theta) * k;
+      sph.phi += (goal.phi - sph.phi) * k;
+      var sp = Math.sin(sph.phi);
+      cam.position.set(
+        self.target.x + sph.r * sp * Math.sin(sph.theta),
+        self.target.y + sph.r * Math.cos(sph.phi),
+        self.target.z + sph.r * sp * Math.cos(sph.theta)
+      );
+      cam.lookAt(self.target);
+    };
+    this.detach = function () {
+      dom.removeEventListener('pointerdown', down);
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      dom.removeEventListener('wheel', wheel);
+    };
+  };
+
+  /* ---------- wireframe / x-ray overlay toggle for a group ---------- */
+  t3.xray = function (group, on) {
+    group.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      if (on) {
+        if (o.userData._om === undefined) o.userData._om = o.material;
+        if (!o.userData._xm) {
+          o.userData._xm = new T.MeshBasicMaterial({
+            color: 0x8fe8ff, wireframe: true, transparent: true, opacity: .35, depthWrite: false
+          });
+        }
+        o.material = o.userData._xm;
+      } else if (o.userData._om) {
+        o.material = o.userData._om;
+      }
+    });
+  };
 })();

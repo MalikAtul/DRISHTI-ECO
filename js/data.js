@@ -248,4 +248,129 @@
     { n: '06', en: '██████████', hi: '██████████', note_en: 'classified', note_hi: 'गोपनीय', secret: true },
     { n: '07', en: '████████', hi: '████████', note_en: 'classified', note_hi: 'गोपनीय', secret: true }
   ];
+
+  /* ---------- component specs (3D explorer hotspots) ---------- */
+  D.KAI_SPECS = {
+    camera:  { en: '8 MP Sony IMX219 · 1080p · fixed-focus wide lens. The eye that never blinks.', hi: '8 MP सोनी IMX219 · 1080p · वाइड लेंस। वह आँख जो कभी नहीं झपकती।' },
+    pizero:  { en: 'Raspberry Pi Zero 2WH · quad-core, 512 MB. It does not think — it carries what the eye sees over WiFi.', hi: 'Raspberry Pi Zero 2WH · क्वाड-कोर, 512 MB। यह सोचता नहीं — आँख जो देखती है, उसे WiFi पर पहुँचाता है।' },
+    mic:     { en: 'INMP441 I²S MEMS microphone. Hears “KAI, देखो” even in a noisy bazaar.', hi: 'INMP441 I²S MEMS माइक्रोफ़ोन। भीड़-भाड़ वाले बाज़ार में भी “KAI, देखो” सुन लेता है।' },
+    screen:  { en: 'ILI9341 2.8″ 320×240 TFT. For deaf users, the world is written here in real time.', hi: 'ILI9341 2.8″ 320×240 TFT। बधिर उपयोगकर्ताओं के लिए, दुनिया यहाँ उसी पल लिखी जाती है।' },
+    amp:     { en: 'PAM8403 class-D amplifier · 3 W. Tiny, cool, efficient — drives the bone speaker.', hi: 'PAM8403 क्लास-D एम्पलीफायर · 3 W। छोटा, ठंडा, कुशल — बोन स्पीकर चलाता है।' },
+    bone:    { en: 'Bone-conduction speaker. Sound travels through the cheekbone, so real-world sounds stay open.', hi: 'बोन-कंडक्शन स्पीकर। आवाज़ गाल की हड्डी से होकर जाती है — असली दुनिया की आवाज़ें खुली रहती हैं।' },
+    tp4056:  { en: 'TP4056 charge controller · USB-C, 1 A, with protection. Charges like any phone.', hi: 'TP4056 चार्ज कंट्रोलर · USB-C, 1 A, सुरक्षा सहित। किसी भी फ़ोन की तरह चार्ज होता है।' },
+    boost:   { en: 'MT3608 boost converter. Lifts 3.7 V to a steady 5 V for every chip.', hi: 'MT3608 बूस्ट कन्वर्टर। 3.7 V को हर चिप के लिए स्थिर 5 V तक उठाता है।' },
+    lipo:    { en: '2000 mAh LiPo · a full school day on one charge.', hi: '2000 mAh LiPo · एक बार चार्ज, पूरा स्कूल का दिन।' }
+  };
+
+  /* hotspot key → anchor on the built glove model */
+  D.GLOVE_HOTSPOTS = [
+    { key: 'flex',  anchor: 'flexAnchor', side: 1,  en: 'Flex sensor × 8', hi: '8 फ्लेक्स सेंसर', spec_en: 'A resistive strip down each finger. Bend it, its resistance changes — that is the raw language of a sign.', spec_hi: 'हर उँगली पर एक प्रतिरोधक पट्टी। मोड़ने पर प्रतिरोध बदलता है — यही इशारे की कच्ची भाषा है।' },
+    { key: 'esp',   anchor: 'espAnchor', side: 1,  en: 'ESP32 × 2', hi: '2 ESP32', spec_en: 'A WiFi microcontroller on each wrist. Reads the sensors 50× a second and streams 14 numbers to the laptop.', spec_hi: 'हर कलाई पर एक WiFi माइक्रोकंट्रोलर। सेकंड में 50 बार सेंसर पढ़ता है और 14 आँकड़े लैपटॉप को भेजता है।' },
+    { key: 'ads',   anchor: 'adsAnchor', side: 1,  en: 'ADS1115 ADC × 2', hi: '2 ADS1115 ADC', spec_en: '16-bit analog-to-digital converter. Turns each finger’s bend into a precise number — to the degree.', spec_hi: '16-बिट एनालॉग-टू-डिजिटल कन्वर्टर। हर उँगली के मोड़ को सटीक संख्या में बदलता है — डिग्री तक।' },
+    { key: 'mpu',   anchor: 'mpuAnchor', side: 1,  en: 'MPU6050 × 2', hi: '2 MPU6050', spec_en: 'A gyroscope + accelerometer on each wrist. Reads rotation and tilt — the motion half of every sign.', spec_hi: 'हर कलाई पर जायरोस्कोप + एक्सेलेरोमीटर। घुमाव और झुकाव पढ़ता है — हर इशारे का गति वाला आधा हिस्सा।' },
+    { key: 'batt',  anchor: 'battAnchor', side: 1, en: 'LiPo + BMS × 2', hi: '2 LiPo + BMS', spec_en: 'A protected battery per glove. Wireless, all day, no tether to a wall.', spec_hi: 'हर दस्ताने में एक सुरक्षित बैटरी। वायरलेस, दिन भर, किसी दीवार से बँधा नहीं।' },
+    { key: 'speaker', anchor: 'speaker', side: 0,  en: 'Shared speaker', hi: 'साझा स्पीकर', spec_en: 'One speaker between the gloves. The classifier’s answer becomes a Hindi word, out loud — under 400 ms.', spec_hi: 'दोनों दस्तानों के बीच एक स्पीकर। वर्गीकारक का उत्तर हिंदी शब्द बनकर गूँजता है — 400ms से कम में।' }
+  ];
+
+  /* glove poses the explorer can play */
+  D.GLOVE_POSE_LIST = [
+    { key: 'rest',    en: 'Rest', hi: 'विराम' },
+    { key: 'pani',    en: 'पानी · water', hi: 'पानी' },
+    { key: 'namaste', en: 'नमस्ते · hello', hi: 'नमस्ते' },
+    { key: 'haan',    en: 'हाँ · yes', hi: 'हाँ' }
+  ];
+
+  /* explorer UI strings (folded into D.STRINGS) */
+  var XP = {
+    'xp.hint':      { en: 'drag to rotate · scroll to zoom · tap a glowing point', hi: 'घुमाने के लिए खींचें · ज़ूम के लिए स्क्रॉल · चमकते बिंदु को छुएँ' },
+    'xp.hintTouch': { en: 'drag to rotate · pinch to zoom · tap a glowing point', hi: 'घुमाने के लिए खींचें · ज़ूम के लिए पिंच · चमकते बिंदु को छुएँ' },
+    'xp.spin':      { en: 'Auto-spin', hi: 'स्वतः घूर्णन' },
+    'xp.reset':     { en: 'Reset view', hi: 'दृश्य रीसेट' },
+    'xp.xray':      { en: 'X-ray', hi: 'एक्स-रे' },
+    'xp.explode':   { en: 'Exploded view', hi: 'खुला हुआ दृश्य' },
+    'xp.pose':      { en: 'Pose', hi: 'मुद्रा' },
+    'xp.close':     { en: 'Close', hi: 'बंद करें' },
+    'xp.openK':     { en: 'Pick it up — explore in 3D', hi: 'उठाकर देखिए — 3D में घुमाइए' },
+    'xp.openG':     { en: 'Try it on — explore in 3D', hi: 'पहनकर देखिए — 3D में घुमाइए' },
+    'xp.role':      { en: 'role', hi: 'भूमिका' },
+    /* detailed mode */
+    'detail.on':    { en: 'Detailed', hi: 'विस्तृत' },
+    'detail.hintOn':  { en: 'Detailed mode on — deep-dive sections revealed', hi: 'विस्तृत मोड चालू — गहराई वाले हिस्से दिखाए गए' },
+    'detail.hintOff': { en: 'Detailed mode off — showing the short story', hi: 'विस्तृत मोड बंद — छोटी कहानी दिख रही है' },
+    'detail.reveal':  { en: 'Show the engineering ↓', hi: 'इंजीनियरिंग देखिए ↓' }
+  };
+  for (var xk in XP) D.STRINGS[xk] = XP[xk];
+
+  /* ================= KAI — real life ================= */
+  D.KAI_USES = [
+    { when_en: 'At the market', when_hi: 'बाज़ार में', en: '“KAI, यह कितने का है?” — it reads the shopkeeper’s price board, counts the change in her palm, and confirms the UPI QR before she pays.', hi: '“KAI, यह कितने का है?” — यह दुकानदार का रेट-बोर्ड पढ़ता है, हथेली में रखे छुट्टे गिनता है, और भुगतान से पहले UPI QR की पुष्टि करता है।' },
+    { when_en: 'Crossing the road', when_hi: 'सड़क पार करते हुए', en: 'It names what is ahead — “बायें से एक स्कूटर आ रहा है” — and tells her when the way is clear.', hi: 'यह बताता है आगे क्या है — “बायें से एक स्कूटर आ रहा है” — और कब रास्ता साफ़ है।' },
+    { when_en: 'At the chemist', when_hi: 'दवाई की दुकान पर', en: 'It reads the strip aloud — name, dose, expiry — so the right medicine is never a guess.', hi: 'यह दवा का पत्ता पढ़ता है — नाम, ख़ुराक, एक्सपायरी — ताकि सही दवा कभी अंदाज़ा न रहे।' },
+    { when_en: 'At the door', when_hi: 'दरवाज़े पर', en: 'A face it has met before: “यह रोहित है।” A face it hasn’t: “एक अनजान व्यक्ति है।”', hi: 'पहले मिला चेहरा: “यह रोहित है।” अनजाना चेहरा: “एक अनजान व्यक्ति है।”' },
+    { when_en: 'On the bus', when_hi: 'बस में', en: 'It reads the route number on an approaching bus — “चालीस नंबर” — so she catches the right one, alone.', hi: 'आती हुई बस का नंबर पढ़ता है — “चालीस नंबर” — ताकि वह अकेले ही सही बस पकड़ ले।' }
+  ];
+  D.GLOVE_USES = [
+    { when_en: 'In the classroom', when_hi: 'कक्षा में', en: 'He answers a question with his hands; the speaker says it aloud; the teacher hears him for the first time.', hi: 'वह सवाल का जवाब हाथों से देता है; स्पीकर उसे बोल देता है; टीचर उसे पहली बार सुनती है।' },
+    { when_en: 'At the shop', when_hi: 'दुकान पर', en: 'He signs “कितने?” and “धन्यवाद” — and buys what he needs without writing a single note.', hi: 'वह “कितने?” और “धन्यवाद” का इशारा करता है — और एक पर्ची लिखे बिना ज़रूरत का सामान ख़रीद लेता है।' },
+    { when_en: 'At the clinic', when_hi: 'क्लिनिक में', en: 'He signs “दर्द” and points; the doctor understands, without a translator in the room.', hi: 'वह “दर्द” का इशारा करता है और इशारे से जगह बताता है; डॉक्टर समझ जाते हैं — कमरे में किसी अनुवादक के बिना।' },
+    { when_en: 'At home', when_hi: 'घर पर', en: 'He signs “माँ, पानी।” For the first time, the kitchen hears him from the next room.', hi: 'वह इशारा करता है “माँ, पानी।” पहली बार, रसोई उसे अगले कमरे से सुन लेती है।' }
+  ];
+
+  /* ================= bill of materials ================= */
+  D.KAI_BOM = [
+    { en: 'Raspberry Pi Zero 2WH', hi: 'Raspberry Pi Zero 2WH', price: 1500 },
+    { en: 'Pi Camera Module v2', hi: 'Pi कैमरा मॉड्यूल v2', price: 900 },
+    { en: 'ILI9341 2.8″ TFT display', hi: 'ILI9341 2.8″ TFT डिस्प्ले', price: 650 },
+    { en: 'INMP441 I²S microphone', hi: 'INMP441 I²S माइक्रोफ़ोन', price: 250 },
+    { en: 'Bone-conduction speaker', hi: 'बोन-कंडक्शन स्पीकर', price: 600 },
+    { en: 'PAM8403 amplifier', hi: 'PAM8403 एम्पलीफायर', price: 80 },
+    { en: '2000 mAh LiPo + TP4056 + MT3608', hi: '2000 mAh LiPo + TP4056 + MT3608', price: 520 },
+    { en: '3D-printed enclosure + wiring', hi: '3D-प्रिंटेड बॉडी + वायरिंग', price: 500 },
+    { en: 'Share of the Raspberry Pi 4 brain', hi: 'Raspberry Pi 4 दिमाग़ का हिस्सा', price: 3000 }
+  ];
+  D.GLOVE_BOM = [
+    { en: 'ESP32 microcontroller × 2', hi: 'ESP32 माइक्रोकंट्रोलर × 2', price: 700 },
+    { en: 'ADS1115 16-bit ADC × 2', hi: 'ADS1115 16-बिट ADC × 2', price: 300 },
+    { en: 'Flex sensors × 8', hi: 'फ्लेक्स सेंसर × 8', price: 2400 },
+    { en: 'MPU6050 gyroscope × 2', hi: 'MPU6050 जायरोस्कोप × 2', price: 240 },
+    { en: 'LiPo + BMS × 2', hi: 'LiPo + BMS × 2', price: 360 },
+    { en: 'Gloves, speaker, wiring', hi: 'दस्ताने, स्पीकर, वायरिंग', price: 400 }
+  ];
+
+  /* ================= comparison ================= */
+  D.COMPARE = [
+    { f_en: 'Price', f_hi: 'क़ीमत', them_en: '₹2,00,000 – ₹4,00,000', them_hi: '₹2,00,000 – ₹4,00,000', us_en: '₹8,000', us_hi: '₹8,000' },
+    { f_en: 'Language', f_hi: 'भाषा', them_en: 'English first', them_hi: 'पहले अंग्रेज़ी', us_en: 'Hindi, by design', us_hi: 'हिंदी, मूल रूप से' },
+    { f_en: 'Internet', f_hi: 'इंटरनेट', them_en: 'Usually required', them_hi: 'आम तौर पर ज़रूरी', us_en: 'Never required', us_hi: 'कभी ज़रूरी नहीं' },
+    { f_en: 'Currency', f_hi: 'मुद्रा', them_en: 'Often no ₹ support', them_hi: 'अक्सर ₹ समर्थन नहीं', us_en: 'Indian notes + UPI QR', us_hi: 'भारतीय नोट + UPI QR' },
+    { f_en: 'Sign language', f_hi: 'सांकेतिक भाषा', them_en: 'Not addressed', them_hi: 'शामिल नहीं', us_en: 'ISL → Hindi voice', us_hi: 'ISL → हिंदी आवाज़' },
+    { f_en: 'Repairable in India', f_hi: 'भारत में मरम्मत', them_en: 'Imported, sealed', them_hi: 'आयातित, सील', us_en: 'Open, off-the-shelf parts', us_hi: 'खुले, बाज़ार-में-मिलने वाले पुर्ज़े' }
+  ];
+
+  /* ================= deep-dive section strings ================= */
+  var DEEP = {
+    'kl.kicker': { en: 'KAI · in real life', hi: 'KAI · असल ज़िंदगी में' },
+    'kl.title':  { en: 'A day she gets to live alone.', hi: 'एक दिन, जो वह अकेले जी सकती है।' },
+    'kl.explore':{ en: 'Pick up the locket ↻', hi: 'लॉकेट उठाइए ↻' },
+    'kt.kicker': { en: 'KAI · the engineering', hi: 'KAI · इंजीनियरिंग' },
+    'kt.title':  { en: 'Every rupee, accounted for.', hi: 'हर रुपया, हिसाब में।' },
+    'kt.bomh':   { en: 'Bill of materials', hi: 'सामग्री की सूची' },
+    'kt.total':  { en: 'total, per unit', hi: 'प्रति इकाई, कुल' },
+    'kt.splith': { en: 'Why two brains', hi: 'दो दिमाग़ क्यों' },
+    'kt.split':  { en: 'The locket is light and cool because it only senses. A Raspberry Pi 4 in the pocket does the heavy thinking over a private WiFi link — so nothing leaves the body, and the pendant never gets hot against the skin.', hi: 'लॉकेट हल्का और ठंडा रहता है क्योंकि यह सिर्फ़ महसूस करता है। जेब में रखा Raspberry Pi 4 भारी सोच एक निजी WiFi लिंक पर करता है — ताकि कुछ भी शरीर से बाहर न जाए, और पेंडेंट त्वचा पर कभी गरम न हो।' },
+    'kt.powerh': { en: 'Power budget', hi: 'पावर बजट' },
+    'kt.cmph':   { en: 'Against imported devices', hi: 'आयातित उपकरणों के मुक़ाबले' },
+    'gl.lkicker':{ en: 'Gloves · in real life', hi: 'दस्ताने · असल ज़िंदगी में' },
+    'gl.ltitle': { en: 'A voice that fits in a school bag.', hi: 'एक आवाज़, जो स्कूल बैग में आ जाए।' },
+    'gl.lexplore':{ en: 'Try the gloves on ↻', hi: 'दस्ताने पहनकर देखिए ↻' },
+    'gt.kicker': { en: 'Gloves · the engineering', hi: 'दस्ताने · इंजीनियरिंग' },
+    'gt.title':  { en: 'Fourteen numbers become a word.', hi: 'चौदह आँकड़े, एक शब्द बन जाते हैं।' },
+    'gt.vech':   { en: 'The 14-number portrait', hi: '14-आँकड़ों वाली तस्वीर' },
+    'gt.vec':    { en: '8 flex values (two joints per finger) + 6 motion values (pitch, roll, yaw per wrist). Captured 50 times a second and handed to the classifier.', hi: '8 फ्लेक्स मान (हर उँगली के दो जोड़) + 6 गति मान (हर कलाई के लिए pitch, roll, yaw)। सेकंड में 50 बार लिए और वर्गीकारक को सौंपे जाते हैं।' },
+    'gt.trainh': { en: 'How it learned', hi: 'इसने कैसे सीखा' },
+    'gt.train':  { en: 'Atul recorded 1,500 labelled gestures himself — roughly 35 examples of each sign, in different hand sizes and speeds. A RandomForest of decision trees votes on every new portrait; the majority wins, in under 400 ms.', hi: 'अतुल ने ख़ुद 1,500 लेबल किए हुए इशारे रिकॉर्ड किए — हर इशारे के लगभग 35 नमूने, अलग-अलग हाथों और गति में। निर्णय-वृक्षों का एक RandomForest हर नई तस्वीर पर वोट करता है; बहुमत जीतता है, 400ms से कम में।' },
+    'gt.bomh':   { en: 'Bill of materials', hi: 'सामग्री की सूची' },
+    'gt.acch':   { en: 'Accuracy, sign by sign', hi: 'सटीकता, इशारा-दर-इशारा' }
+  };
+  for (var dk in DEEP) D.STRINGS[dk] = DEEP[dk];
 })();
